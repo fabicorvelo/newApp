@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Controle de Estoque</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f0f0f;
+  color: #ffffff;
+  padding: 20px;
+}
+h2 {
+  text-align: center;
+}
+.card {
+  background: #1c1c1c;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+}
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: none;
+}
+input {
+  background: #2a2a2a;
+  color: #fff;
+}
+button {
+  background: #ffffff;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover {
+  background: #ccc;
+}
+.controls button {
+  width: 48%;
+}
+img {
+  max-width: 120px;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+.low {
+  color: #ff4d4d;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<h2>📦 Controle de Estoque</h2>
+
+<div class="card">
+  <input type="text" id="nome" placeholder="Nome do produto">
+  <input type="number" id="quantidade" placeholder="Quantidade inicial">
+  <input type="tel" id="telefone" placeholder="Telefone para aviso">
+  <input type="file" id="foto" accept="image/*">
+  <button onclick="cadastrar()">Cadastrar Produto</button>
+</div>
+
+<div id="lista"></div>
+
+<script>
+let produtos = JSON.parse(localStorage.getItem('produtos')) || [];
+
+function salvar() {
+  localStorage.setItem('produtos', JSON.stringify(produtos));
+}
+
+function cadastrar() {
+  const nome = document.getElementById('nome').value;
+  const qtd = parseInt(document.getElementById('quantidade').value);
+  const tel = document.getElementById('telefone').value;
+  const file = document.getElementById('foto').files[0];
+
+  if (!nome || !qtd || !file) {
+    alert('Preencha todos os campos');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    produtos.push({ nome, qtd, tel, img: reader.result });
+    salvar();
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
+function alterar(i, valor) {
+  produtos[i].qtd += valor;
+  if (produtos[i].qtd <= 1) {
+    alert('⚠️ Estoque baixo! Telefone: ' + produtos[i].tel);
+  }
+  if (produtos[i].qtd < 0) produtos[i].qtd = 0;
+  salvar();
+  render();
+}
+
+function render() {
+  const lista = document.getElementById('lista');
+  lista.innerHTML = '';
+
+  produtos.forEach((p, i) => {
+    lista.innerHTML += `
+      <div class="card">
+        <strong>${p.nome}</strong><br>
+        Quantidade: <span class="${p.qtd <= 1 ? 'low' : ''}">${p.qtd}</span><br>
+        <img src="${p.img}">
+        <div class="controls">
+          <button onclick="alterar(${i},1)">➕ Adicionar</button>
+          <button onclick="alterar(${i},-1)">➖ Retirar</button>
+        </div>
+      </div>`;
+  });
+}
+
+render();
+</script>
+</body>
+</html>
